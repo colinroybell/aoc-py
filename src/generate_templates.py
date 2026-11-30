@@ -1,4 +1,4 @@
-year = 2025
+year = 2026
 
 init_filename = "src/aoc{}/__init__.py".format(year)
 with open(init_filename, "w") as f:
