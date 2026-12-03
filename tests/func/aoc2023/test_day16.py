@@ -5,7 +5,7 @@ from aoc2023.day16 import Run_2023_16
 class Test_2023_16:
     def setup_class(self):
         self.day = Run_2023_16()
-      
+
     @pytest.mark.skip
     def test_bringup_a(self):
         assert self.day.run_part("a", "test1") == 46

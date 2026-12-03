@@ -21,11 +21,15 @@ class Item:
     def __repr__(self):
         return "{} {}".format(self.name, self.type)
 
+    def __eq__(self, other):
+        return self.name == other.name and self.type == other.type
+
 
 class State:
-    def __init__(self, elevator, floors):
+    def __init__(self, elevator, floors, names):
         self.elevator = elevator
         self.floors = floors
+        self.names = list(names)
 
     def complete(self):
         for f in range(4):
@@ -75,14 +79,28 @@ class State:
                         new_floors[self.elevator].remove(item2)
                         new_floors[el].add(item2)
 
-                    if item != item2 and el > self.elevator:
-                        new_states.append(State(el, new_floors))
-                    if item == item2 and el < self.elevator:
-                        new_states.append(State(el, new_floors))
+                    if item == item2 or el > self.elevator:
+                        # Want to exclude moving two items down, which is never helpful
+                        new_states.append(State(el, new_floors, self.names))
+
         return new_states
 
+    def locate(self, name, type):
+        item = Item(name, type)
+        for f in range(1, 5):
+            if item in self.floors[f]:
+                return f
+        assert 0
+
     def __hash__(self):
-        return hash(self.__repr__())
+        locations = []
+        for name in self.names:
+            locations.append(
+                (self.locate(name, "microchip"), self.locate(name, "generator"))
+            )
+        locations.sort()
+        # print(self.elevator, tuple(locations))
+        return hash((self.elevator, tuple(locations)))
 
     def __repr__(self):
         string = "{}".format(self.elevator)
@@ -91,8 +109,9 @@ class State:
         return string
 
 
-def part_a(input):
+def part_a(input, part="a"):
     floors = [set() for _ in range(5)]
+    names = set()
     floor = 1
     for line in input_generator(input):
         phrases = line.split(",")
@@ -106,7 +125,7 @@ def part_a(input):
                 words = words[1:]
             if words[0] == "nothing":
                 break
-            print(words)
+            # print(words)
             type = words[2]
             if type[-1] == ".":
                 type = type[:-1]
@@ -115,10 +134,16 @@ def part_a(input):
             else:
                 name = words[1]
             floors[floor].add(Item(name, type))
-        floor += 1
+            names.add(name)
 
-    initial_state = State(1, floors)
-    print(initial_state)
+        floor += 1
+    if part == "b":
+        for name in ["elerium", "dilithium"]:
+            names.add(name)
+            for type in ["microchip", "generator"]:
+                floors[1].add(Item(name, type))
+
+    initial_state = State(1, floors, names)
 
     done = {}
     queue = []
@@ -131,28 +156,29 @@ def part_a(input):
             break
         (time, state) = queue[0]
         if time != time_report:
-            print("time", time, "rounds", rounds)
+            # print("time", time, "rounds", rounds)
             time_report = time
 
         queue = queue[1:]
         # print('State',time,state)
         if state.complete():
-            print("Complete")
+            # print("Complete")
             return time
-        if state.__repr__() in done:
+        if state.__hash__() in done:
+            # print("done")
             continue
 
-        done[state.__repr__()] = time
+        done[state.__hash__()] = time
         for new_state in state.moves():
-            if new_state.__repr__() not in done:
+            if new_state not in done:
                 if new_state.valid():
                     queue.append((time + 1, new_state))
                 else:
-                    done[new_state] = "invalid"
+                    done[new_state.__hash__()] = "invalid"
 
 
 def part_b(input):
-    assert 0, "not implemented"
+    return part_a(input, part="b")
 
 
 def notes():

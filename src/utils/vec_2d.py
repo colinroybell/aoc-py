@@ -61,6 +61,9 @@ class Vec2d:
     def in_box(self, box_min, box_max):
         return box_min.x <= self.x <= box_max.x and box_min.y <= self.y <= box_max.y
 
+    def rotate_clockwise(self):
+        return Vec2d(-self.y, self.x)
+
     def __add__(self, other):
         return Vec2d(self.x + other.x, self.y + other.y)
 
