@@ -29,6 +29,5 @@ class Test_2026_03:
     def test_regression_a(self):
         assert self.day.run_part("a") == 306
 
-    @pytest.mark.skip
     def test_regression_b(self):
-        assert self.day.run_part("b") == 0
+        assert self.day.run_part("b") == 1254
