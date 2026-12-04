@@ -8,35 +8,31 @@ class Run_2026_04(DayBase):
     DAY = "04"
 
 
-# To think about: is there a more efficient way of solving this one?
-
-
 def barcode_insts(line):
-    avoid = [False for _ in range(len(line))]
-    for i in range(len(line)):
-        if line[i] == "?":
-            continue
-        for j in range(i + 1, len(line)):
-            if line[j] == "?":
-                continue
-            if line[i] != line[j]:
-                avoid[j - i] = True
+    inst_forced = []
+    count = 0
     ok = False
-    insts = 0
     while not ok:
-        insts += 1
         ok = True
-        for i in range(insts, len(line), insts):
-            if avoid[i]:
-                ok = False
-                break
-    return insts
+        count += 1
+        inst_forced.append(line[count - 1])
+        inst = inst_forced.copy()
+        for i in range(count, len(line)):
+            ref = i % count
+            if line[i] != "?" and line[i] != inst[ref]:
+                if inst[ref] == "?":
+                    inst[ref] = line[i]
+                else:
+                    ok = False
+                    break
+    return count
 
 
 def part_a(input):
     generator = input_generator(input)
     total = 0
     for line in generator:
+        print(line, barcode_insts(line))
         total += barcode_insts(line)
     return total
 
