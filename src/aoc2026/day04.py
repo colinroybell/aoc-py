@@ -7,6 +7,7 @@ class Run_2026_04(DayBase):
     YEAR = "2026"
     DAY = "04"
 
+
 def barcode_insts(line):
     inst_forced = []
     count = 0
