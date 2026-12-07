@@ -76,6 +76,12 @@ class Vec2d:
     def __rmul__(self, mul):
         return Vec2d(self.x * mul, self.y * mul)
 
+    def __truediv__(self, div):
+        return Vec2d(self.x / div, self.y / div)
+
+    def __floordiv__(self, div):
+        return Vec2d(self.x // div, self.y // div)
+
     def __repr__(self):
         return "({},{})".format(self.x, self.y)
 
