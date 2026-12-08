@@ -6,17 +6,14 @@ class Test_2026_08:
     def setup_class(self):
         self.day = Run_2026_08()
 
-    @pytest.mark.skip
     def test_bringup_a(self):
-        assert self.day.run_part("a", "test1") == 0
+        assert self.day.run_part("a", "test1") == "dceacbed"
 
-    @pytest.mark.skip
     def test_bringup_b(self):
-        assert self.day.run_part("b", "test1") == 0
+        assert self.day.run_part("b", "test1") == "edebcaac"
 
-    @pytest.mark.skip
     def test_regression_a(self):
-        assert self.day.run_part("a") == 0
+        assert self.day.run_part("a") == "qvbdtwnjwqjdtwqv"
 
     @pytest.mark.skip
     def test_regression_b(self):
