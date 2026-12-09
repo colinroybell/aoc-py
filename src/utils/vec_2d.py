@@ -21,7 +21,7 @@ class Vec2d:
         elif dir == ".":
             return Vec2d(self.x, self.y)
         else:
-            assert "Bad direction"
+            assert 0, "Bad direction"
 
     def move_y_flipped(self, dir):
         if dir == "^" or dir == "U":
@@ -35,7 +35,7 @@ class Vec2d:
         elif dir == ".":
             return Vec2d(self.x, self.y)
         else:
-            assert "Bad direction"
+            assert 0, "Bad direction"
 
     def get_adjacent_with_diagonals(self):
         vecs = []
