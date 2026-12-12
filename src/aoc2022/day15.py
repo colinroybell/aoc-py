@@ -1,6 +1,7 @@
 from utils.day_base import DayBase
 from utils.data_input import input_generator
 import re
+from utils.range_set import RangeSet
 
 
 class Run_2022_15(DayBase):
@@ -8,29 +9,8 @@ class Run_2022_15(DayBase):
     DAY = "15"
 
 
-class RangeUnion:
-    def __init__(self):
-        self.ranges = []
-
-    def append(self, new):
-        new_ranges = []
-        print("adding", new)
-        for r in self.ranges:
-            if r[1] < new[0] or r[0] > new[1]:
-                # no union
-                new_ranges.append((r[0], r[1]))
-            else:
-                new = (min(r[0], new[0]), max(r[1], new[1]))
-        new_ranges.append(new)
-        self.ranges = new_ranges
-        print(self.ranges)
-
-    def count(self):
-        return sum([r[1] - r[0] for r in self.ranges])
-
-
 def part_a(input, y=2000000):
-    range_union = RangeUnion()
+    range_union = RangeSet()
     y_beacons = set()
     match_re = re.compile(r".+?(\-?\d+).+?(\-?\d+).+?(\-?\d+).+?(\-?\d+)")
     for line in input_generator(input):

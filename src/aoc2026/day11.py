@@ -1,10 +1,16 @@
 from utils.day_base import DayBase
 from utils.data_input import input_generator
+from utils.range_set import RangeSet
 
 
 class Run_2026_11(DayBase):
     YEAR = "2026"
     DAY = "11"
+
+
+# Part b works but is very slow. First thing to try is to
+# optimise the RangeSet class - we end up with about 80000
+# ranges. May be better options beyond that.
 
 
 def part_a(input):
@@ -30,7 +36,7 @@ def part_a(input):
     return acc
 
 
-def get_prev(val, line):
+def get_prev(ranges, line):
     fields = line.split()
     if len(fields) > 5:
         threshold = int(fields[8])
@@ -40,44 +46,52 @@ def get_prev(val, line):
     op = fields[3]
     if op == "+":
         n = int(fields[4])
-        prev_val = val - n
+
     else:
         n = int(fields[2])
-        prev_val = n - val
 
-    res = []
-    if not if_op:
-        res.append(prev_val)
-    # try for prev_val meeting threshold
-    if if_op == "<" and prev_val < threshold:
-        res.append(prev_val)
-    elif if_op == ">" and prev_val > threshold:
-        res.append(prev_val)
-    # Or a NOP from val not meeting threshold
-    if if_op == "<" and val >= threshold:
-        res.append(val)
-    elif if_op == ">" and val <= threshold:
-        res.append(val)
+    new_ranges = RangeSet()
 
-    return res
+    for r_min, r_max in ranges.ranges:
+        # print("looking at",r_min,r_max)
+        if op == "+":
+            prev_min = r_min - n
+            prev_max = r_max - n
+        else:
+            prev_min = n - r_max + 1
+            prev_max = n - r_min + 1
 
+        if not if_op:
+            # print("case 0")
+            new_ranges.append((prev_min, prev_max))
 
-# Next to try: doing it in ranges as this seems to work for the first part of b
+        # try for prev_val meeting threshold
+        if if_op == "<" and prev_min < threshold:
+            # print("case 1")
+            new_ranges.append((prev_min, min(prev_max, threshold)))
+        elif if_op == ">" and prev_max > threshold + 1:
+            # print("case 2")
+            new_ranges.append((max(prev_min, threshold + 1), prev_max))
+        # Or a NOP from val not meeting threshold
+        if if_op == "<" and r_max >= threshold + 1:
+            # print("case 3")
+            new_ranges.append((max(r_min, threshold), r_max))
+        elif if_op == ">" and r_min <= threshold:
+            # print("case 4")
+            new_ranges.append((r_min, min(threshold + 1, r_max)))
+
+    return new_ranges
 
 
 def part_b(input):
-    vals = set([2026])
+    ranges = RangeSet()
+    ranges.append((2026, 2027))
     for line in reversed(list(input_generator(input))):
-        print(line, len(vals), vals)
-        new_vals = set()
-        for v in vals:
-            res = get_prev(v, line)
-            for r in res:
-                new_vals.add(r)
-        vals = new_vals
-        if len(vals) > 1000:
-            break
-    return len(vals)
+        print("-----")
+        print(line)
+        ranges = get_prev(ranges, line)
+        print(len(ranges.ranges), ranges.count())
+    return ranges.count()
 
 
 if __name__ == "__main__":

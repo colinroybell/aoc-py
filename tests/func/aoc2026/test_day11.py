@@ -12,10 +12,10 @@ class Test_2026_11:
     def test_bringup_b(self):
         assert self.day.run_part("b", "test1") == 40
 
-    @pytest.mark.skip
     def test_regression_a(self):
         assert self.day.run_part("a") == 3475220307
 
-    @pytest.mark.skip
+    @pytest.mark.slow
+    # Very slow (30 minutes)
     def test_regression_b(self):
-        assert self.day.run_part("b") == 0
+        assert self.day.run_part("b") == 144448761156520
