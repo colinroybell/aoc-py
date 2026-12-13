@@ -31,11 +31,20 @@ class MazeStructure:
         nodes = list(self.nodes.keys())
         while nodes:
             id = nodes.pop()
+            #print('trying',id)
             node = self.nodes[id]
             if node.poi == None and len(node.adjs) == 1:
+                #print('removing',id)
                 # Dead end
+              
+                adj = node.adjs[0].id
+                dist = node.adjs[0].dist
+                #print(id, node.adjs, self.nodes[adj].adjs)
+                self.nodes[adj].adjs.remove(MazeAdjacency(id,dist))
+                #print('adding',adj)
+                if adj not in nodes:
+                    nodes.append(adj)
                 del self.nodes[id]
-                nodes.append(node.adjs[0].id)
 
     def find_node_with_location(self, pos):
         for id in self.nodes.keys():
@@ -54,9 +63,6 @@ def grid_to_maze(grid, start, start_poi="start"):
     structure.poi_ids.append(start_id)
     edges_found = set()
 
-    print(grid.get(start))
-    assert grid.get(start) == "0"
-
     start_positions = []
     for dir in "UDLR":
         if grid.get(start.move(dir)) != "#":
@@ -74,15 +80,17 @@ def grid_to_maze(grid, start, start_poi="start"):
         pos = start_node.loc.move(dir)
         dist = 1
         done = False
-        print("starting at {} {}".format(start_id, pos, dir))
+        #print("starting at {} {} {}".format(start_id, pos, dir))
+        last_dir = dir
         while not done:
             next_dirs = []
             for new_dir in "UDLR":
-                if new_dir != opposite_direction(dir):
+                if new_dir != opposite_direction(last_dir):
                     if grid.get(pos.move(new_dir)) != "#":
                         next_dirs.append(new_dir)
 
             poi = grid.get(pos)
+            #print('Considering',pos,dir,next_dirs,last_dir)
             if poi != "." or len(next_dirs) != 1:
                 # New node
                 id = structure.find_node_with_location(pos)
@@ -95,9 +103,11 @@ def grid_to_maze(grid, start, start_poi="start"):
                         structure.pois.append(poi)
                         structure.poi_ids.append(id)
                     new_node = MazeNode(new_id, pos, poi)
+                    #print('new node', new_id,' at',pos,'poi',poi,'next_dirs',next_dirs)
                     structure.nodes[new_id] = new_node
 
                     for next_dir in next_dirs:
+                        #print('new start',new_id,next_dir)
                         start_positions.append((new_id, next_dir))
                 else:
                     new_node = structure.nodes[id]
@@ -105,10 +115,11 @@ def grid_to_maze(grid, start, start_poi="start"):
                 start_node.adjs.append(adj_forward)
                 adj_backward = MazeAdjacency(id=start_id, dist=dist)
                 new_node.adjs.append(adj_backward)
-                edges_found.add((id, opposite_direction(dir)))
+                edges_found.add((id, opposite_direction(last_dir)))
                 done = True
             else:
                 pos = pos.move(next_dirs[0])
+                last_dir = next_dirs[0]
                 dist += 1
-    # structure.remove_dead_ends()
+    structure.remove_dead_ends()
     return structure
